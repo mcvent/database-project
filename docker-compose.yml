@@ -1,0 +1,80 @@
+name: hotel_admin
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: hotel_admin_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hotel_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hotel_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-hotel_db}
+    ports:
+      - "${POSTGRES_PORT:-5437}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hotel_admin} -d ${POSTGRES_DB:-hotel_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: hotel_admin_redis
+    ports:
+      - "${REDIS_PORT:-6381}:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --save 900 1 --save 300 10
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: hotel_admin_backend
+    ports:
+      - "${BACKEND_PORT:-8001}:8000"
+    environment:
+      APP_NAME: "Гостиничная система"
+      DEBUG: ${DEBUG:-true}
+      SECRET_KEY: ${SECRET_KEY:-hotel-super-secret-key-change-in-production-2026}
+      API_V1_PREFIX: /api/v1
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-hotel_admin}:${POSTGRES_PASSWORD:-hotel_pass}@postgres:5432/${POSTGRES_DB:-hotel_db}
+      REDIS_URL: redis://redis:6379/0
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-15}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@hotel.ru}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
+    volumes:
+      - ./backend:/app
+      - /app/.venv
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Задел под фронтенд (React + TypeScript). Раскомментируйте после создания frontend/.
+  # frontend:
+  #   build: ./frontend
+  #   container_name: hotel_admin_frontend
+  #   ports:
+  #     - "${FRONTEND_PORT:-5173}:80"
+  #   depends_on:
+  #     - backend
+  #   restart: unless-stopped
+
+volumes:
+  postgres_data:
+    name: hotel_admin_postgres_data
+  redis_data:
+    name: hotel_admin_redis_data
