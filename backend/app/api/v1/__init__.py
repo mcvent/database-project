@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.modules.auth.router import router as auth_router
+from app.modules.bookings.router import router as bookings_router
 from app.modules.clients.router import router as clients_router
 from app.modules.dictionaries.router import (
     payment_types_router,
@@ -8,8 +9,10 @@ from app.modules.dictionaries.router import (
     statuses_router,
 )
 from app.modules.hotels.router import router as hotels_router
+from app.modules.reports.router import router as reports_router
 from app.modules.room_types.router import router as room_types_router
 from app.modules.rooms.router import router as rooms_router
+from app.modules.search.router import router as search_router
 from app.modules.services.router import router as services_router
 from app.modules.stays.router import (
     payments_router,
@@ -32,3 +35,6 @@ router.include_router(clients_router)
 router.include_router(stays_router)
 router.include_router(provided_services_router)
 router.include_router(payments_router)
+router.include_router(reports_router)
+router.include_router(bookings_router)
+router.include_router(search_router)

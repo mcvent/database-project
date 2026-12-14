@@ -201,6 +201,13 @@ class RoomNotFoundException(NotFoundException):
         super().__init__(f"Номер с идентификатором {room_id} не найден")
 
 
+class BookingNotFoundException(NotFoundException):
+    """Бронирование не найдено."""
+
+    def __init__(self, booking_id: int) -> None:
+        super().__init__(f"Бронирование с идентификатором {booking_id} не найдено")
+
+
 class ClientNotFoundException(NotFoundException):
     """Клиент не найден."""
 

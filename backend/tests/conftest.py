@@ -14,11 +14,14 @@ from app.core.config import Settings, settings
 from app.core.security import get_password_hash
 from app.main import create_app
 from app.modules.auth.provider import AuthProvider
+from app.modules.bookings.provider import BookingsProvider
 from app.modules.clients.provider import ClientsProvider
 from app.modules.dictionaries.provider import DictionariesProvider
 from app.modules.hotels.provider import HotelsProvider
+from app.modules.reports.provider import ReportsProvider
 from app.modules.room_types.provider import RoomTypesProvider
 from app.modules.rooms.provider import RoomsProvider
+from app.modules.search.provider import SearchProvider
 from app.modules.services.provider import ServicesProvider
 from app.modules.stays.provider import StaysProvider
 from app.modules.users.provider import UsersProvider
@@ -91,6 +94,9 @@ async def test_container(test_db_provider):
         RoomsProvider(),
         ClientsProvider(),
         StaysProvider(),
+        ReportsProvider(),
+        BookingsProvider(),
+        SearchProvider(),
     )
     yield container
     await container.close()

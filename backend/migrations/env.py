@@ -18,6 +18,7 @@ from app.modules.hotels.models import Hotel  # noqa: F401 — регистрац
 from app.modules.employees.models import Employee  # noqa: F401 — регистрация модели в метаданных
 from app.modules.room_types.models import RoomRate, RoomType  # noqa: F401 — регистрация модели в метаданных
 from app.modules.rooms.models import Room  # noqa: F401 — регистрация модели в метаданных
+from app.modules.search.models import Review  # noqa: F401 — регистрация модели в метаданных
 from app.modules.services.models import Service, ServiceRate  # noqa: F401 — регистрация модели в метаданных
 from app.modules.stays.models import Payment, ProvidedService, Stay  # noqa: F401 — регистрация модели в метаданных
 from app.modules.users.models import User  # noqa: F401 — регистрация модели в метаданных

@@ -111,6 +111,8 @@ def register_exception_handlers(app: FastAPI) -> None:
             detail = "Пользователь с таким именем уже существует"
         elif "foreign key" in error_text:
             detail = "Операция невозможна: запись связана с другими данными в базе"
+        elif "violates check option" in error_text:
+            detail = "Нарушено условие проверки представления (WITH CHECK OPTION): значения полей не соответствуют допустимым критериям"
         else:
             detail = "Запись с таким значением уже существует или нарушает ограничение целостности"
         return JSONResponse(status_code=status.HTTP_409_CONFLICT, content={"detail": detail})
@@ -127,6 +129,13 @@ def register_exception_handlers(app: FastAPI) -> None:
             if message.startswith("<class ") and ">: " in message:
                 message = message.split(">: ", 1)[1]
             return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"detail": message})
+        if getattr(orig, "sqlstate", None) == "44000" or "violates check option" in str(exc).lower():
+            return JSONResponse(
+                status_code=status.HTTP_409_CONFLICT,
+                content={
+                    "detail": "Нарушено условие проверки представления (WITH CHECK OPTION): значения полей не соответствуют допустимым критериям"
+                },
+            )
         logger.exception("Непредвиденная ошибка базы данных")
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
