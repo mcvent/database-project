@@ -63,15 +63,18 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  # Задел под фронтенд (React + TypeScript). Раскомментируйте после создания frontend/.
-  # frontend:
-  #   build: ./frontend
-  #   container_name: hotel_admin_frontend
-  #   ports:
-  #     - "${FRONTEND_PORT:-5173}:80"
-  #   depends_on:
-  #     - backend
-  #   restart: unless-stopped
+  # Веб-интерфейс на React + TypeScript (сборка Vite и локальный запуск через vite preview)
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8001/api/v1}
+    container_name: hotel_admin_frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      - backend
+    restart: unless-stopped
 
 volumes:
   postgres_data:
