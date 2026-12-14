@@ -14,6 +14,13 @@ from app.core.config import Settings, settings
 from app.core.security import get_password_hash
 from app.main import create_app
 from app.modules.auth.provider import AuthProvider
+from app.modules.clients.provider import ClientsProvider
+from app.modules.dictionaries.provider import DictionariesProvider
+from app.modules.hotels.provider import HotelsProvider
+from app.modules.room_types.provider import RoomTypesProvider
+from app.modules.rooms.provider import RoomsProvider
+from app.modules.services.provider import ServicesProvider
+from app.modules.stays.provider import StaysProvider
 from app.modules.users.provider import UsersProvider
 from tests.constants import TEST_PASSWORD
 from tests.factories import UserFactory
@@ -77,6 +84,13 @@ async def test_container(test_db_provider):
         FastapiProvider(),
         UsersProvider(),
         AuthProvider(),
+        HotelsProvider(),
+        DictionariesProvider(),
+        RoomTypesProvider(),
+        ServicesProvider(),
+        RoomsProvider(),
+        ClientsProvider(),
+        StaysProvider(),
     )
     yield container
     await container.close()
@@ -151,6 +165,22 @@ def admin_client(test_app, async_client, seeded_admin, _clear_redis):
         is_active=seeded_admin.is_active,
         created_at=seeded_admin.created_at,
         updated_at=seeded_admin.updated_at,
+    )
+    test_app.dependency_overrides[get_current_user] = lambda: now_user
+    return async_client
+
+
+@pytest.fixture
+def user_client(test_app, async_client, seeded_user, _clear_redis):
+    now_user = CurrentUser(
+        id=seeded_user.id,
+        email=seeded_user.email,
+        username=seeded_user.username,
+        role=seeded_user.role,
+        name=seeded_user.name,
+        is_active=seeded_user.is_active,
+        created_at=seeded_user.created_at,
+        updated_at=seeded_user.updated_at,
     )
     test_app.dependency_overrides[get_current_user] = lambda: now_user
     return async_client

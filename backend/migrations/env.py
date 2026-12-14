@@ -7,6 +7,19 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.core.config import settings
 from app.db.base import Base
+from app.modules.bookings.models import Booking  # noqa: F401 — регистрация модели в метаданных
+from app.modules.clients.models import Client  # noqa: F401 — регистрация модели в метаданных
+from app.modules.dictionaries.models import (  # noqa: F401 — регистрация модели в метаданных
+    BookingStatus,
+    PaymentType,
+    Position,
+)
+from app.modules.hotels.models import Hotel  # noqa: F401 — регистрация модели в метаданных
+from app.modules.employees.models import Employee  # noqa: F401 — регистрация модели в метаданных
+from app.modules.room_types.models import RoomRate, RoomType  # noqa: F401 — регистрация модели в метаданных
+from app.modules.rooms.models import Room  # noqa: F401 — регистрация модели в метаданных
+from app.modules.services.models import Service, ServiceRate  # noqa: F401 — регистрация модели в метаданных
+from app.modules.stays.models import Payment, ProvidedService, Stay  # noqa: F401 — регистрация модели в метаданных
 from app.modules.users.models import User  # noqa: F401 — регистрация модели в метаданных
 
 config = context.config

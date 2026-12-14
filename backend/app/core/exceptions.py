@@ -136,3 +136,101 @@ class CannotDeactivateSelfException(BadRequestException):
 
     def __init__(self) -> None:
         super().__init__("Нельзя деактивировать собственную учётную запись")
+
+
+class HotelNotFoundException(NotFoundException):
+    """Отель не найден."""
+
+    def __init__(self, hotel_id: int) -> None:
+        super().__init__(f"Отель с идентификатором {hotel_id} не найден")
+
+
+class BookingStatusNotFoundException(NotFoundException):
+    """Статус бронирования не найден."""
+
+    def __init__(self, status_id: int) -> None:
+        super().__init__(f"Статус бронирования с идентификатором {status_id} не найден")
+
+
+class ServiceNotFoundException(NotFoundException):
+    """Услуга не найдена."""
+
+    def __init__(self, service_id: int) -> None:
+        super().__init__(f"Услуга с идентификатором {service_id} не найдена")
+
+
+class PaymentTypeNotFoundException(NotFoundException):
+    """Способ оплаты не найден."""
+
+    def __init__(self, payment_type_id: int) -> None:
+        super().__init__(f"Способ оплаты с идентификатором {payment_type_id} не найден")
+
+
+class PositionNotFoundException(NotFoundException):
+    """Должность не найдена."""
+
+    def __init__(self, position_id: int) -> None:
+        super().__init__(f"Должность с идентификатором {position_id} не найдена")
+
+
+class RoomTypeNotFoundException(NotFoundException):
+    """Тип номера не найден."""
+
+    def __init__(self, room_type_id: int) -> None:
+        super().__init__(f"Тип номера с идентификатором {room_type_id} не найден")
+
+
+class RoomRateNotFoundException(NotFoundException):
+    """Тариф на проживание не найден."""
+
+    def __init__(self, rate_id: int) -> None:
+        super().__init__(f"Тариф на проживание с идентификатором {rate_id} не найден")
+
+
+class ServiceRateNotFoundException(NotFoundException):
+    """Тариф на услугу не найден."""
+
+    def __init__(self, rate_id: int) -> None:
+        super().__init__(f"Тариф на услугу с идентификатором {rate_id} не найден")
+
+
+class RoomNotFoundException(NotFoundException):
+    """Номер не найден."""
+
+    def __init__(self, room_id: int) -> None:
+        super().__init__(f"Номер с идентификатором {room_id} не найден")
+
+
+class ClientNotFoundException(NotFoundException):
+    """Клиент не найден."""
+
+    def __init__(self, client_id: int) -> None:
+        super().__init__(f"Клиент с идентификатором {client_id} не найден")
+
+
+class StayNotFoundException(NotFoundException):
+    """Проживание не найдено."""
+
+    def __init__(self, stay_id: int) -> None:
+        super().__init__(f"Проживание с идентификатором {stay_id} не найдено")
+
+
+class ProvidedServiceNotFoundException(NotFoundException):
+    """Оказанная услуга не найдена."""
+
+    def __init__(self, provided_service_id: int) -> None:
+        super().__init__(f"Оказанная услуга с идентификатором {provided_service_id} не найдена")
+
+
+class PaymentNotFoundException(NotFoundException):
+    """Платёж не найден."""
+
+    def __init__(self, payment_id: int) -> None:
+        super().__init__(f"Платёж с идентификатором {payment_id} не найден")
+
+
+class InvalidRatePeriodException(BadRequestException):
+    """Некорректный период действия тарифа."""
+
+    def __init__(self) -> None:
+        super().__init__("Дата начала действия тарифа должна быть раньше даты окончания")
