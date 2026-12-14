@@ -2,6 +2,7 @@ from typing import Protocol
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.modules.services.models import Service, ServiceRate, actual_services_prices_view
 from app.modules.services.schemas import ActualServicePriceResponse
@@ -16,6 +17,7 @@ class IServiceRepository(Protocol):
     async def create(self, service: Service) -> Service: ...
     async def update(self, service: Service) -> Service: ...
     async def delete(self, service_id: int) -> None: ...
+    async def get_rates(self, skip: int = 0, limit: int = 100) -> list[ServiceRate]: ...
     async def get_rate_by_id(self, rate_id: int) -> ServiceRate | None: ...
     async def create_rate(self, rate: ServiceRate) -> ServiceRate: ...
     async def update_rate(self, rate: ServiceRate) -> ServiceRate: ...
@@ -62,6 +64,16 @@ class ServiceRepository:
     async def delete(self, service_id: int) -> None:
         await self._session.execute(delete(Service).where(Service.id == service_id))
         await self._session.commit()
+
+    async def get_rates(self, skip: int = 0, limit: int = 100) -> list[ServiceRate]:
+        result = await self._session.execute(
+            select(ServiceRate)
+            .options(selectinload(ServiceRate.service))
+            .order_by(ServiceRate.id)
+            .offset(skip)
+            .limit(limit)
+        )
+        return list(result.scalars().all())
 
     async def get_rate_by_id(self, rate_id: int) -> ServiceRate | None:
         result = await self._session.execute(select(ServiceRate).where(ServiceRate.id == rate_id))

@@ -4,9 +4,15 @@ import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthProvider';
 import { ToastProvider } from './context/ToastProvider';
+import { BookingsPage } from './pages/BookingsPage';
+import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DictionariesPage } from './pages/DictionariesPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { RoomsAndStaysPage } from './pages/RoomsAndStaysPage';
+import { SearchPage } from './pages/SearchPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 
 export default function App() {
@@ -19,91 +25,14 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<Layout />}>
                 <Route path="/" element={<DashboardPage />} />
-                <Route
-                  path="/bookings"
-                  element={
-                    <SectionPlaceholderPage
-                      title="Бронирования"
-                      description="Создание, изменение и отмена бронирований гостей."
-                      plannedFeatures={[
-                        'Форма ввода через представление с поиском клиента по паспорту',
-                        'Оформление брони на двух гостей с проверкой условий базы данных',
-                        'Изменение статуса и количества гостей, отмена с автоматическим возвратом предоплаты',
-                      ]}
-                    />
-                  }
-                />
-                <Route
-                  path="/stays"
-                  element={
-                    <SectionPlaceholderPage
-                      title="Проживания"
-                      description="Заселение и выселение гостей, оказанные услуги и платежи."
-                      plannedFeatures={[
-                        'Мастер-детальная карточка проживания с услугами и платежами',
-                        'Контроль вместимости номера и дат проживания на стороне базы данных',
-                        'Расчёт полной стоимости проживания и детализация счёта',
-                      ]}
-                    />
-                  }
-                />
-                <Route
-                  path="/rooms"
-                  element={
-                    <SectionPlaceholderPage
-                      title="Номера и типы"
-                      description="Справочник номерного фонда и связанных тарифов."
-                      plannedFeatures={[
-                        'Мастер-детальная форма «Тип номера → Номера и тарифы»',
-                        'Просмотр сведений с учётом режима администратора или сотрудника',
-                        'Подбор свободных номеров на выбранные даты заезда и выезда',
-                      ]}
-                    />
-                  }
-                />
-                <Route
-                  path="/clients"
-                  element={
-                    <SectionPlaceholderPage
-                      title="Клиенты"
-                      description="База гостей гостиничного комплекса."
-                      plannedFeatures={[
-                        'Поиск и просмотр карточек клиентов',
-                        'Добавление и редактирование контактных данных',
-                        'Определение категории лояльности гостя',
-                      ]}
-                    />
-                  }
-                />
-                <Route
-                  path="/reports"
-                  element={
-                    <SectionPlaceholderPage
-                      title="Отчёты"
-                      description="Экранные отчёты на основе хранимых функций и представлений базы данных."
-                      plannedFeatures={[
-                        'Стоимость проживания и счёт за дополнительные услуги',
-                        'Свободные номера на даты и загрузка гостиниц',
-                        'Список текущих гостей и начисление бонусных баллов (для администратора)',
-                      ]}
-                    />
-                  }
-                />
+                <Route path="/bookings" element={<BookingsPage />} />
+                <Route path="/rooms" element={<RoomsAndStaysPage />} />
+                <Route path="/stays" element={<RoomsAndStaysPage />} />
+                <Route path="/clients" element={<ClientsPage />} />
+                <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/search" element={<SearchPage />} />
+                <Route path="/dictionaries" element={<DictionariesPage />} />
                 <Route element={<AdminRoute />}>
-                  <Route
-                    path="/dictionaries"
-                    element={
-                      <SectionPlaceholderPage
-                        title="Справочники и тарифы"
-                        description="Ведение нормативно-справочной информации гостиничной системы."
-                        plannedFeatures={[
-                          'Формы ввода гостиниц, статусов бронирований, способов оплаты и должностей',
-                          'Управление типами номеров, услугами и периодами действия тарифов',
-                          'Просмотр актуального прейскуранта услуг',
-                        ]}
-                      />
-                    }
-                  />
                   <Route
                     path="/users"
                     element={

@@ -78,6 +78,7 @@ class ServiceRateUserResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    service_name: str = Field(description="Название услуги")
     start_date: date = Field(description="Дата начала действия тарифа")
     end_date: date = Field(description="Дата окончания действия тарифа")
     price: Decimal = Field(description="Цена за единицу услуги")

@@ -143,6 +143,21 @@ class TestRatesAndPricelist:
         delete_resp = await admin_client.delete(f"/api/v1/services/rates/{rate_id}")
         assert delete_resp.status_code == 204
 
+    async def test_admin_service_rates_list_has_ids(self, admin_client: AsyncClient):
+        admin_resp = await admin_client.get("/api/v1/services/rates")
+        assert admin_resp.status_code == 200
+        admin_items = admin_resp.json()
+        assert len(admin_items) >= 5
+        assert {"id", "service_id", "start_date", "end_date", "price"} <= set(admin_items[0].keys())
+
+    async def test_user_service_rates_list_without_ids(self, user_client: AsyncClient):
+        user_resp = await user_client.get("/api/v1/services/rates")
+        assert user_resp.status_code == 200
+        user_items = user_resp.json()
+        assert len(user_items) >= 5
+        for item in user_items:
+            assert set(item.keys()) == {"service_name", "start_date", "end_date", "price"}
+
     async def test_actual_services_pricelist_from_view(self, user_client: AsyncClient):
         response = await user_client.get("/api/v1/services/pricelist")
         assert response.status_code == 200

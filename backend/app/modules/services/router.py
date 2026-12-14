@@ -46,6 +46,28 @@ async def get_services_pricelist(
     return await service.get_pricelist(skip, limit)
 
 
+@router.get("/rates", response_model=list[ServiceRateFullResponse], summary="Список тарифов на услуги", description="Возвращает тарифы на услуги с пагинацией. Администратор видит служебные коды, сотрудник — название услуги, период и цену.")
+@inject
+async def get_service_rates(
+    skip: int = Query(0, ge=0, description="Смещение выборки"),
+    limit: int = Query(100, ge=1, le=1000, description="Максимальное число записей"),
+    service: FromDishka[IServiceService] = None,
+    current_user: CurrentUser = Depends(get_current_user),
+) -> list[ServiceRateFullResponse]:
+    records = await service.get_rates(skip, limit)
+    if current_user.role == "admin":
+        return [ServiceRateResponse.model_validate(r) for r in records]
+    return [
+        ServiceRateUserResponse(
+            service_name=r.service.name,
+            start_date=r.start_date,
+            end_date=r.end_date,
+            price=r.price,
+        )
+        for r in records
+    ]
+
+
 @router.get("/{service_id}", response_model=ServiceResponse, summary="Карточка услуги", description="Возвращает услугу по идентификатору с учётом роли пользователя.")
 @inject
 async def get_service_by_id(

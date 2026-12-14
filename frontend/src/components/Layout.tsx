@@ -4,7 +4,7 @@ import { useAuth } from '../context/auth-context';
 import { useToast } from '../context/toast-context';
 import '../styles/layout.css';
 
-type IconName = 'dashboard' | 'bookings' | 'stays' | 'rooms' | 'clients' | 'reports' | 'dictionaries' | 'users';
+type IconName = 'dashboard' | 'bookings' | 'stays' | 'rooms' | 'clients' | 'reports' | 'search' | 'dictionaries' | 'users';
 
 const ICON_PATHS: Record<IconName, string> = {
   dashboard: 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10',
@@ -13,6 +13,7 @@ const ICON_PATHS: Record<IconName, string> = {
   rooms: 'M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 9h1M14 9h1M9 13h1M14 13h1',
   clients: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   reports: 'M3 3v18h18M7 16v-5M12 16V7M17 16v-8',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35',
   dictionaries: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
   users: 'M12 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
 };
@@ -84,29 +85,33 @@ export function Layout() {
             <NavIcon name="bookings" />
             Бронирования
           </NavLink>
-          <NavLink to="/stays" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
-            <NavIcon name="stays" />
-            Проживания
-          </NavLink>
           <NavLink to="/rooms" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
             <NavIcon name="rooms" />
-            Номера и типы
+            Номера и проживания
+          </NavLink>
+          <NavLink to="/stays" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
+            <NavIcon name="stays" />
+            Заселение и услуги
           </NavLink>
           <NavLink to="/clients" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
             <NavIcon name="clients" />
             Клиенты
           </NavLink>
+          <NavLink to="/dictionaries" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
+            <NavIcon name="dictionaries" />
+            Справочники и тарифы
+          </NavLink>
           <NavLink to="/reports" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
             <NavIcon name="reports" />
             Отчёты
           </NavLink>
+          <NavLink to="/search" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
+            <NavIcon name="search" />
+            Поиск
+          </NavLink>
           {isAdmin && (
             <>
               <div className="app-nav__label">Администрирование</div>
-              <NavLink to="/dictionaries" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
-                <NavIcon name="dictionaries" />
-                Справочники и тарифы
-              </NavLink>
               <NavLink to="/users" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
                 <NavIcon name="users" />
                 Пользователи
