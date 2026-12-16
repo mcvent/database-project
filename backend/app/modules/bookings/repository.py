@@ -119,6 +119,8 @@ class BookingRepository:
                 room_type_id=data.room_type_id,
                 status_id=data.status_id,
                 employee_id=data.employee_id,
+                check_in_date=data.check_in_date,
+                check_out_date=data.check_out_date,
                 guests_count=data.guests_count,
                 prepayment=data.prepayment,
             )

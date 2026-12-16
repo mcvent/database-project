@@ -4,7 +4,7 @@ from typing import Protocol
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from app.core.exceptions import InternalServerErrorException
+from app.core.exceptions import InternalServerErrorException, TooManyRequestsException
 from app.modules.auth.schemas import RefreshTokenData
 
 REFRESH_TOKEN_KEY_PREFIX = "refresh_token:"
@@ -59,3 +59,33 @@ class RedisRefreshTokenRepository:
             return await self._redis.exists(self._make_key(jti)) == 1
         except RedisError:
             raise InternalServerErrorException("Ошибка при проверке токена обновления")
+
+
+class LoginAttemptLimiter:
+    """Ограничивает число неудачных попыток входа по паре «адрес + логин» через Redis."""
+
+    MAX_ATTEMPTS = 5
+    WINDOW_SECONDS = 300
+
+    def __init__(self, redis: Redis):
+        self._redis = redis
+
+    def _make_key(self, client_ip: str, email_or_username: str) -> str:
+        return f"login_attempts:{client_ip}:{email_or_username.lower()}"
+
+    async def check_allowed(self, client_ip: str, email_or_username: str) -> None:
+        attempts = await self._redis.get(self._make_key(client_ip, email_or_username))
+        if attempts is not None and int(attempts) >= self.MAX_ATTEMPTS:
+            raise TooManyRequestsException(
+                "Слишком много неудачных попыток входа. Повторите через 5 минут"
+            )
+
+    async def register_failure(self, client_ip: str, email_or_username: str) -> None:
+        key = self._make_key(client_ip, email_or_username)
+        pipe = self._redis.pipeline(transaction=True)
+        pipe.incr(key)
+        pipe.expire(key, self.WINDOW_SECONDS, nx=True)
+        await pipe.execute()
+
+    async def reset(self, client_ip: str, email_or_username: str) -> None:
+        await self._redis.delete(self._make_key(client_ip, email_or_username))

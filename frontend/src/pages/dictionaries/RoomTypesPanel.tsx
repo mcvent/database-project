@@ -29,7 +29,7 @@ export function RoomTypesPanel({ isAdmin }: { isAdmin: boolean }) {
     try {
       const [roomTypes, reference] = await Promise.all([
         getRoomTypes({ limit: 500 }),
-        loadReferenceData(user.role),
+        loadReferenceData(),
       ]);
       setItems(roomTypes);
       const names: Record<number, string> = {};

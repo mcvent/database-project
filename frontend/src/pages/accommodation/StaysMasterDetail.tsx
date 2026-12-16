@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ReferenceData } from '../../api/reference';
+import { getStayCost } from '../../api/reports';
 import { createPayment, createProvidedService, createStay, deleteProvidedService, getStayDetails, updateStay } from '../../api/stays';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { DataTable } from '../../components/ui/DataTable';
@@ -22,12 +23,13 @@ export function StaysMasterDetail({ reference, onDataChanged }: StaysMasterDetai
   const { showError, showSuccess } = useToast();
   const [selectedStayId, setSelectedStayId] = useState<number | null>(reference.stays[0]?.id ?? null);
   const [details, setDetails] = useState<StayDetails | null>(null);
+  const [totalCost, setTotalCost] = useState<string | null>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [isPending, setIsPending] = useState(false);
   const [deletingService, setDeletingService] = useState<ProvidedService | null>(null);
 
-  const [stayForm, setStayForm] = useState({ client_id: '', room_id: '', actual_check_in: todayIso(), guests_count: '1', days_count: '1' });
+  const [stayForm, setStayForm] = useState({ client_id: '', hotel_id: '', room_id: '', actual_check_in: todayIso(), guests_count: '1', days_count: '1' });
   const [checkoutDate, setCheckoutDate] = useState(todayIso());
   const [serviceForm, setServiceForm] = useState({ service_id: '', quantity: '1', date: todayIso() });
   const [paymentForm, setPaymentForm] = useState({ payment_type_id: '', amount: '', date: todayIso() });
@@ -35,10 +37,13 @@ export function StaysMasterDetail({ reference, onDataChanged }: StaysMasterDetai
   const loadDetails = useCallback(async (id: number) => {
     setIsLoadingDetails(true);
     try {
-      setDetails(await getStayDetails(id));
+      const [stayDetails, costResult] = await Promise.all([getStayDetails(id), getStayCost(id)]);
+      setDetails(stayDetails);
+      setTotalCost(costResult.total_cost);
     } catch (error) {
       showError(error);
       setDetails(null);
+      setTotalCost(null);
     } finally {
       setIsLoadingDetails(false);
     }
@@ -173,6 +178,10 @@ export function StaysMasterDetail({ reference, onDataChanged }: StaysMasterDetai
     { key: 'date', title: 'Дата операции', render: (row) => formatDate(row.date) },
   ];
 
+  const paidTotal = details?.payments.reduce((sum, payment) => sum + Number(payment.amount), 0) ?? 0;
+  const costValue = totalCost !== null ? Number(totalCost) : null;
+  const remaining = costValue !== null ? Math.max(0, costValue - paidTotal) : null;
+
   return (
     <div className="master-grid">
       <div>
@@ -182,7 +191,7 @@ export function StaysMasterDetail({ reference, onDataChanged }: StaysMasterDetai
             type="button"
             className="btn btn--primary btn--sm"
             onClick={() => {
-              setStayForm({ client_id: '', room_id: '', actual_check_in: todayIso(), guests_count: '1', days_count: '1' });
+              setStayForm({ client_id: '', hotel_id: '', room_id: '', actual_check_in: todayIso(), guests_count: '1', days_count: '1' });
               setActiveModal('check-in');
             }}
           >
@@ -233,6 +242,25 @@ export function StaysMasterDetail({ reference, onDataChanged }: StaysMasterDetai
               </button>
             </div>
 
+            {costValue !== null && (
+              <div className="result-box">
+                <div className="form-grid">
+                  <div>
+                    <div className="form-hint">Общая стоимость (ночи и услуги)</div>
+                    <div className="result-highlight">{formatMoney(costValue)}</div>
+                  </div>
+                  <div>
+                    <div className="form-hint">Уже оплачено</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 600 }}>{formatMoney(paidTotal)}</div>
+                  </div>
+                  <div>
+                    <div className="form-hint">Остаток к оплате</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{formatMoney(remaining)}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="section-toolbar" style={{ marginTop: '1.25rem' }}>
               <h3 style={{ margin: 0, fontSize: '1rem' }}>Оказанные услуги</h3>
               <button
@@ -279,12 +307,23 @@ export function StaysMasterDetail({ reference, onDataChanged }: StaysMasterDetai
             options={reference.clients.map((c) => ({ value: c.id, label: `${c.full_name}${c.passport ? ` (${c.passport})` : ''}` }))}
           />
           <SelectField
+            id="stay-hotel"
+            label="Гостиница"
+            hint="Сужает список номеров до выбранной гостиницы"
+            value={stayForm.hotel_id}
+            onChange={(e) => setStayForm({ ...stayForm, hotel_id: e.target.value, room_id: '' })}
+            placeholder="Все гостиницы"
+            options={reference.hotels.map((h) => ({ value: h.id, label: h.name }))}
+          />
+          <SelectField
             id="stay-room"
             label="Номер комнаты"
             required
             value={stayForm.room_id}
             onChange={(e) => setStayForm({ ...stayForm, room_id: e.target.value })}
-            options={reference.rooms.map((r) => ({ value: r.id, label: `${reference.roomLabel(r.id)} · ${reference.roomTypeName(r.room_type_id)}` }))}
+            options={reference.rooms
+              .filter((r) => !stayForm.hotel_id || reference.roomHotelId(r) === Number(stayForm.hotel_id))
+              .map((r) => ({ value: r.id, label: `${reference.roomLabel(r.id)} · ${reference.roomTypeName(r.room_type_id)}` }))}
           />
           <div className="form-grid">
             <TextField id="stay-check-in" label="Дата заезда" type="date" required value={stayForm.actual_check_in} onChange={(e) => setStayForm({ ...stayForm, actual_check_in: e.target.value })} />
@@ -340,7 +379,16 @@ export function StaysMasterDetail({ reference, onDataChanged }: StaysMasterDetai
             options={reference.paymentTypes.map((p) => ({ value: p.id, label: p.name }))}
           />
           <div className="form-grid">
-            <TextField id="payment-amount" label="Сумма платежа, ₽" type="number" step={0.01} required hint="Для возврата укажите отрицательную сумму" value={paymentForm.amount} onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })} />
+            <TextField
+              id="payment-amount"
+              label="Сумма платежа, ₽"
+              type="number"
+              step={0.01}
+              required
+              hint={remaining !== null ? `Остаток к оплате: ${formatMoney(remaining)}. Для возврата укажите отрицательную сумму` : 'Для возврата укажите отрицательную сумму'}
+              value={paymentForm.amount}
+              onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
+            />
             <TextField id="payment-date" label="Дата операции" type="date" required value={paymentForm.date} onChange={(e) => setPaymentForm({ ...paymentForm, date: e.target.value })} />
           </div>
           <div className="modal-actions">

@@ -164,7 +164,7 @@ export function ClientsPage() {
       <ConfirmDialog
         isOpen={deleting !== null}
         title="Удаление клиента"
-        message={`Удалить клиента ${deleting?.full_name}? Клиента с активным проживанием удалить нельзя.`}
+        message={`Удалить клиента ${deleting?.full_name}?`}
         confirmLabel="Удалить"
         isPending={isPending}
         onConfirm={() => void handleDelete()}

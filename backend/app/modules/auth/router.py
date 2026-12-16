@@ -1,5 +1,5 @@
 from dishka.integrations.fastapi import FromDishka, inject
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, Request
 
 from app.modules.auth.schemas import LoginRequest, RefreshRequest, TokenResponse
 from app.modules.auth.service import IAuthService
@@ -15,10 +15,12 @@ router = APIRouter(prefix="/auth", tags=["Авторизация"])
 )
 @inject
 async def login(
+    request: Request,
     data: LoginRequest,
     service: FromDishka[IAuthService] = None,
 ) -> TokenResponse:
-    return TokenResponse(**await service.login(data.email_or_username, data.password))
+    client_ip = request.client.host if request.client else "unknown"
+    return TokenResponse(**await service.login(data.email_or_username, data.password, client_ip))
 
 
 @router.post(

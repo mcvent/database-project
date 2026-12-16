@@ -49,5 +49,7 @@ class TwoGuestsBookingViewCreate(BaseModel):
     room_type_id: int = Field(gt=0, description="Идентификатор типа номера")
     status_id: int = Field(1, gt=0, description="Идентификатор статуса (CASCADED CHECK OPTION разрешает только 1 — «Ожидание приезда»)")
     employee_id: int | None = Field(None, gt=0, description="Идентификатор сотрудника")
+    check_in_date: date = Field(description="Плановая дата заезда")
+    check_out_date: date = Field(description="Плановая дата выезда")
     guests_count: int = Field(2, gt=0, description="Количество гостей (CASCADED CHECK OPTION разрешает только 2)")
     prepayment: Decimal = Field(Decimal("0.00"), ge=0, description="Сумма предоплаты")

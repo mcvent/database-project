@@ -33,6 +33,7 @@ class ServiceUserResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    id: int = Field(description="Идентификатор услуги")
     name: str = Field(description="Название услуги")
     unit: str | None = Field(description="Единица измерения услуги")
 

@@ -13,7 +13,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { RoomsAndStaysPage } from './pages/RoomsAndStaysPage';
 import { SearchPage } from './pages/SearchPage';
-import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
+import { UsersPage } from './pages/UsersPage';
 
 export default function App() {
   return (
@@ -26,27 +26,14 @@ export default function App() {
               <Route element={<Layout />}>
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/bookings" element={<BookingsPage />} />
-                <Route path="/rooms" element={<RoomsAndStaysPage />} />
-                <Route path="/stays" element={<RoomsAndStaysPage />} />
+                <Route path="/rooms" element={<RoomsAndStaysPage mode="rooms" />} />
+                <Route path="/stays" element={<RoomsAndStaysPage mode="stays" />} />
                 <Route path="/clients" element={<ClientsPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/dictionaries" element={<DictionariesPage />} />
                 <Route element={<AdminRoute />}>
-                  <Route
-                    path="/users"
-                    element={
-                      <SectionPlaceholderPage
-                        title="Пользователи"
-                        description="Управление учётными записями сотрудников (только для администратора)."
-                        plannedFeatures={[
-                          'Создание учётных записей с ролями администратора или сотрудника',
-                          'Изменение роли и блокировка учётных записей',
-                          'Смена паролей с проверкой сложности',
-                        ]}
-                      />
-                    }
-                  />
+                  <Route path="/users" element={<UsersPage />} />
                 </Route>
               </Route>
             </Route>

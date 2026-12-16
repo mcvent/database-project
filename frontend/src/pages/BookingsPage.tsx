@@ -34,7 +34,13 @@ export function BookingsPage() {
     guests_count: '2',
     prepayment: '0',
   });
-  const [twoGuestsForm, setTwoGuestsForm] = useState({ client_id: '', room_type_id: '', prepayment: '0' });
+  const [twoGuestsForm, setTwoGuestsForm] = useState({
+    client_id: '',
+    room_type_id: '',
+    check_in_date: todayIso(),
+    check_out_date: shiftIsoDate(3),
+    prepayment: '0',
+  });
   const [editForm, setEditForm] = useState({ status_id: '', guests_count: '1' });
 
   const loadBookings = useCallback(async () => {
@@ -87,6 +93,8 @@ export function BookingsPage() {
         client_id: Number(twoGuestsForm.client_id),
         room_type_id: Number(twoGuestsForm.room_type_id),
         status_id: 1,
+        check_in_date: twoGuestsForm.check_in_date,
+        check_out_date: twoGuestsForm.check_out_date,
         guests_count: 2,
         prepayment: Number(twoGuestsForm.prepayment || 0),
       });
@@ -146,26 +154,27 @@ export function BookingsPage() {
     {
       key: 'actions',
       title: 'Действия',
-      render: (row) => (
-        <div className="table-actions">
-          <button
-            type="button"
-            className="btn btn--secondary btn--sm"
-            onClick={() => {
-              setEditingBooking(row);
-              setEditForm({ status_id: row.status_id.toString(), guests_count: row.guests_count?.toString() ?? '1' });
-              setActiveModal('edit');
-            }}
-          >
-            Изменить
-          </button>
-          {reference?.statusName(row.status_id) !== 'Отменена заказчиком' && (
+      render: (row) =>
+        reference?.statusName(row.status_id) === 'Ожидание приезда' ? (
+          <div className="table-actions">
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
+              onClick={() => {
+                setEditingBooking(row);
+                setEditForm({ status_id: row.status_id.toString(), guests_count: row.guests_count?.toString() ?? '1' });
+                setActiveModal('edit');
+              }}
+            >
+              Изменить
+            </button>
             <button type="button" className="btn btn--danger-soft btn--sm" onClick={() => setCancellingBooking(row)}>
               Отменить бронь
             </button>
-          )}
-        </div>
-      ),
+          </div>
+        ) : (
+          <span className="form-hint">—</span>
+        ),
     },
   ];
 
@@ -193,7 +202,13 @@ export function BookingsPage() {
               type="button"
               className="btn btn--secondary"
               onClick={() => {
-                setTwoGuestsForm({ client_id: '', room_type_id: '', prepayment: '0' });
+                setTwoGuestsForm({
+                  client_id: '',
+                  room_type_id: '',
+                  check_in_date: todayIso(),
+                  check_out_date: shiftIsoDate(3),
+                  prepayment: '0',
+                });
                 setActiveModal('two-guests');
               }}
             >
@@ -259,7 +274,7 @@ export function BookingsPage() {
       <Modal isOpen={activeModal === 'two-guests'} title="Быстрая бронь на двух гостей" onClose={() => setActiveModal(null)}>
         <form onSubmit={(event) => void handleTwoGuestsSubmit(event)}>
           <p className="form-hint" style={{ marginBottom: '1rem' }}>
-            Ввод выполняется через представление с каскадной проверкой условий: база данных разрешит сохранение только для статуса «Ожидание приезда» и строго двух гостей.
+            Шаблон для стандартной брони на двух гостей со статусом «Ожидание приезда». Представление с каскадной проверкой условий и триггер базы данных проконтролируют статус, число гостей и корректность дат.
           </p>
           <SelectField
             id="two-guests-client"
@@ -277,6 +292,10 @@ export function BookingsPage() {
             onChange={(e) => setTwoGuestsForm({ ...twoGuestsForm, room_type_id: e.target.value })}
             options={(reference?.roomTypes ?? []).map((t) => ({ value: t.id, label: t.name }))}
           />
+          <div className="form-grid">
+            <TextField id="two-guests-check-in" label="Плановая дата заезда" type="date" required value={twoGuestsForm.check_in_date} onChange={(e) => setTwoGuestsForm({ ...twoGuestsForm, check_in_date: e.target.value })} />
+            <TextField id="two-guests-check-out" label="Плановая дата выезда" type="date" required value={twoGuestsForm.check_out_date} onChange={(e) => setTwoGuestsForm({ ...twoGuestsForm, check_out_date: e.target.value })} />
+          </div>
           <TextField id="two-guests-prepayment" label="Сумма предоплаты, ₽" type="number" min={0} step={0.01} value={twoGuestsForm.prepayment} onChange={(e) => setTwoGuestsForm({ ...twoGuestsForm, prepayment: e.target.value })} />
           <div className="modal-actions">
             <button type="button" className="btn btn--secondary" onClick={() => setActiveModal(null)} disabled={isPending}>Отмена</button>

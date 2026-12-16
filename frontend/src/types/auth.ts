@@ -33,3 +33,16 @@ export interface ChangePasswordRequest {
   old_password: string;
   new_password: string;
 }
+
+export interface UserCreateRequest {
+  email: string;
+  username: string;
+  password: string;
+  role: UserRole;
+  name?: string | null;
+}
+
+export interface UserAccessUpdateRequest {
+  role?: UserRole;
+  is_active?: boolean;
+}

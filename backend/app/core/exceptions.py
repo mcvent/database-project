@@ -34,6 +34,10 @@ class ForbiddenException(BaseDomainException):
 
     status_code: int = 403
 
+class TooManyRequestsException(BaseDomainException):
+    """429 — превышено допустимое число попыток входа."""
+
+    status_code: int = 429
 
 class NotFoundException(BaseDomainException):
     """404 — ресурс не найден."""

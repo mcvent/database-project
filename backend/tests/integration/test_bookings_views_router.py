@@ -135,23 +135,53 @@ class TestBookingsCrudAndViews:
                 "room_type_id": 6,
                 "status_id": 1,
                 "employee_id": 4,
+                "check_in_date": "2026-12-20",
+                "check_out_date": "2026-12-23",
                 "guests_count": 2,
                 "prepayment": 1000.00,
             },
         )
         assert valid_resp.status_code == 201, valid_resp.text
         assert valid_resp.json()["guests_count"] == 2
+        assert valid_resp.json()["check_in_date"] == "2026-12-20"
+        assert valid_resp.json()["check_out_date"] == "2026-12-23"
+
+        bad_dates_resp = await user_client.post(
+            "/api/v1/bookings/two-guests-via-view",
+            json={
+                "client_id": 3,
+                "room_type_id": 6,
+                "check_in_date": "2026-12-23",
+                "check_out_date": "2026-12-20",
+                "guests_count": 2,
+            },
+        )
+        assert bad_dates_resp.status_code == 400
+        assert "дата заезда" in bad_dates_resp.json()["detail"]
 
         bad_guests_resp = await user_client.post(
             "/api/v1/bookings/two-guests-via-view",
-            json={"client_id": 3, "room_type_id": 6, "guests_count": 3},
+            json={
+                "client_id": 3,
+                "room_type_id": 6,
+                "check_in_date": "2026-12-20",
+                "check_out_date": "2026-12-23",
+                "guests_count": 3,
+            },
         )
         assert bad_guests_resp.status_code == 409
         assert "WITH CHECK OPTION" in bad_guests_resp.json()["detail"]
 
         bad_status_resp = await user_client.post(
             "/api/v1/bookings/two-guests-via-view",
-            json={"client_id": 3, "room_type_id": 6, "status_id": 2, "guests_count": 2},
+            json={
+                "client_id": 3,
+                "room_type_id": 6,
+                "status_id": 2,
+                "check_in_date": "2026-12-20",
+                "check_out_date": "2026-12-23",
+                "guests_count": 2,
+            },
         )
         assert bad_status_resp.status_code == 409
         assert "WITH CHECK OPTION" in bad_status_resp.json()["detail"]

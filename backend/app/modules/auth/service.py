@@ -18,7 +18,7 @@ from app.core.security import (
     decode_token,
     verify_password,
 )
-from app.modules.auth.repository import IRefreshTokenRepository
+from app.modules.auth.repository import IRefreshTokenRepository, LoginAttemptLimiter
 from app.modules.users.models import User
 from app.modules.users.repository import IUserRepository
 
@@ -40,10 +40,13 @@ class AuthService:
         user_repo: IUserRepository,
         refresh_repo: IRefreshTokenRepository,
         app_settings: Settings,
+        limiter: LoginAttemptLimiter | None = None,
+
     ):
         self._user_repo = user_repo
         self._refresh_repo = refresh_repo
         self._settings = app_settings
+        self._limiter = limiter
 
     async def _issue_tokens(self, user_id: str) -> dict[str, str]:
         jti = str(uuid7())
@@ -64,12 +67,18 @@ class AuthService:
         await self._refresh_repo.save(jti, user_id, refresh_ttl)
         return {"access_token": access_token, "refresh_token": refresh_token}
 
-    async def login(self, email_or_username: str, password: str) -> dict[str, str]:
+    async def login(self, email_or_username: str, password: str, client_ip: str = "unknown") -> dict[str, str]:
+        if self._limiter is not None:
+            await self._limiter.check_allowed(client_ip, email_or_username)
         user = await self._user_repo.get_by_email_or_username(email_or_username)
         if not user or not verify_password(password, user.password_hash):
+            if self._limiter is not None:
+                await self._limiter.register_failure(client_ip, email_or_username)
             raise InvalidCredentialsException()
         if not user.is_active:
             raise UserInactiveException()
+        if self._limiter is not None:
+            await self._limiter.reset(client_ip, email_or_username)
         return await self._issue_tokens(str(user.id))
 
     async def refresh(self, refresh_token: str) -> dict[str, str]:

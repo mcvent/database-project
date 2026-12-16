@@ -38,6 +38,8 @@ class RoomTypeUserResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    id: int = Field(description="Идентификатор типа номера")
+    hotel_id: int = Field(description="Идентификатор гостиницы")
     name: str = Field(description="Название типа номера")
     description: str | None = Field(description="Описание типа номера")
 

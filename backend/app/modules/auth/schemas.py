@@ -16,8 +16,14 @@ class RefreshTokenData(BaseModel):
 class LoginRequest(BaseModel):
     """Запрос на вход в систему."""
 
-    email_or_username: str = Field(description="Электронная почта или имя пользователя")
-    password: str = Field(description="Пароль пользователя")
+    email_or_username: str = Field(
+        min_length=1,
+        max_length=100,
+        description="Электронная почта или имя пользователя")
+    password: str = Field(
+        min_length=1,
+        max_length=128,
+        description="Пароль пользователя")
 
 
 class RefreshRequest(BaseModel):

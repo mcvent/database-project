@@ -43,7 +43,9 @@ SELECT
     status_id,
     employee_id,
     guests_count,
-    prepayment
+    prepayment,
+    check_in_date,
+    check_out_date
 FROM bookings
 WHERE status_id = 1;
 

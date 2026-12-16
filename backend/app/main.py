@@ -109,6 +109,8 @@ def register_exception_handlers(app: FastAPI) -> None:
             detail = "Пользователь с такой почтой уже существует"
         elif "users" in error_text and "username" in error_text:
             detail = "Пользователь с таким именем уже существует"
+        elif "foreign key" in error_text and ("fk_bookings_client" in error_text or "fk_stays_client" in error_text):
+            detail = "Нельзя удалить клиента: у него есть записи о бронированиях или проживаниях"
         elif "foreign key" in error_text:
             detail = "Операция невозможна: запись связана с другими данными в базе"
         elif "violates check option" in error_text:

@@ -43,6 +43,7 @@ class DictionaryUserResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    id: int = Field(description="Идентификатор записи")
     name: str = Field(description="Название записи")
 
 
@@ -61,6 +62,7 @@ class PaymentTypeUserResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    id: int = Field(description="Идентификатор способа оплаты")
     name: str = Field(description="Название способа оплаты")
 
 

@@ -1,9 +1,7 @@
-import type { UserRole } from '../types/auth';
 import type { Client, Room, Stay } from '../types/domain';
 import { getClients, getStays } from './stays';
 import { getDictionaryList, getHotels, getPaymentTypes, getRoomTypes, getServices } from './dictionaries';
 import { getRooms } from './rooms';
-import { searchBookings } from './search';
 
 export interface ReferenceData {
   hotels: Array<{ id: number; name: string; stars: number | null }>;
@@ -21,10 +19,11 @@ export interface ReferenceData {
   paymentTypeName: (id?: number | null) => string;
   clientName: (id?: number | null) => string;
   roomLabel: (id?: number | null) => string;
+  roomHotelId: (room: Room) => number | undefined;
   stayLabel: (id?: number | null) => string;
 }
 
-export async function loadReferenceData(role: UserRole): Promise<ReferenceData> {
+export async function loadReferenceData(): Promise<ReferenceData> {
   const [hotelsRaw, roomTypesRaw, statusesRaw, servicesRaw, paymentTypesRaw, clients, rooms, stays] = await Promise.all([
     getHotels({ limit: 500 }),
     getRoomTypes({ limit: 500 }),
@@ -36,39 +35,15 @@ export async function loadReferenceData(role: UserRole): Promise<ReferenceData> 
     getStays({ limit: 500 }),
   ]);
 
-  let hotels = hotelsRaw
+  const hotels = hotelsRaw
     .filter((item): item is typeof item & { id: number } => typeof item.id === 'number')
     .map((item) => ({ id: item.id, name: item.name, stars: item.stars }));
-  let roomTypes = roomTypesRaw
+  const roomTypes = roomTypesRaw
     .filter((item): item is typeof item & { id: number } => typeof item.id === 'number')
     .map((item) => ({ id: item.id, hotel_id: item.hotel_id, name: item.name, description: item.description }));
-  let statuses = statusesRaw
+  const statuses = statusesRaw
     .filter((item): item is typeof item & { id: number } => typeof item.id === 'number')
     .map((item) => ({ id: item.id, name: item.name }));
-
-  if (role === 'user') {
-    const searchItems = await searchBookings({ limit: 1000 });
-    const hotelMap = new Map<number, string>();
-    const roomTypeMap = new Map<number, { hotel_id: number; name: string }>();
-    const statusMap = new Map<number, string>();
-    for (const item of searchItems) {
-      hotelMap.set(item.hotel_id, item.hotel_name);
-      roomTypeMap.set(item.room_type_id, { hotel_id: item.hotel_id, name: item.room_type_name });
-      statusMap.set(item.status_id, item.status_name);
-    }
-    hotels = Array.from(hotelMap.entries()).map(([id, name]) => ({
-      id,
-      name,
-      stars: hotelsRaw.find((hotel) => hotel.name === name)?.stars ?? null,
-    }));
-    roomTypes = Array.from(roomTypeMap.entries()).map(([id, info]) => ({
-      id,
-      hotel_id: info.hotel_id,
-      name: info.name,
-      description: roomTypesRaw.find((type) => type.name === info.name)?.description ?? null,
-    }));
-    statuses = Array.from(statusMap.entries()).map(([id, name]) => ({ id, name }));
-  }
 
   const services = servicesRaw
     .filter((item): item is typeof item & { id: number } => typeof item.id === 'number')
@@ -83,10 +58,16 @@ export async function loadReferenceData(role: UserRole): Promise<ReferenceData> 
   const clientName = (id?: number | null) =>
     id == null ? '—' : (clients.find((client) => client.id === id)?.full_name ?? `Клиент № ${id}`);
 
+  const roomHotelId = (room: Room) =>
+    roomTypes.find((type) => type.id === room.room_type_id)?.hotel_id;
+
   const roomLabel = (id?: number | null) => {
     if (id == null) return '—';
     const room = rooms.find((item) => item.id === id);
-    return room ? `№ ${room.room_number} (вместимость: ${room.capacity ?? '—'})` : `Номер № ${id}`;
+    if (!room) return `Номер № ${id}`;
+    const hotel = hotels.find((item) => item.id === roomHotelId(room));
+    const prefix = hotel ? `${hotel.name}, ` : '';
+    return `${prefix}№ ${room.room_number} (вместимость: ${room.capacity ?? '—'})`;
   };
 
   const stayLabel = (id?: number | null) => {
@@ -113,6 +94,7 @@ export async function loadReferenceData(role: UserRole): Promise<ReferenceData> 
     paymentTypeName: (id) => findName(paymentTypes, id),
     clientName,
     roomLabel,
+    roomHotelId,
     stayLabel,
   };
 }

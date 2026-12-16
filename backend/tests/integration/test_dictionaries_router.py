@@ -17,36 +17,35 @@ class TestDictionariesPermissions:
         records = response.json()
         assert len(records) >= 3
         for record in records:
-            assert set(record.keys()) == {"name"}
+            assert set(record.keys()) == {"id", "name"}
 
     async def test_user_gets_short_hotel_and_service_responses(self, user_client: AsyncClient):
         hotels_resp = await user_client.get("/api/v1/hotels/")
         assert hotels_resp.status_code == 200
         for hotel in hotels_resp.json():
-            assert set(hotel.keys()) == {"name", "address", "stars"}
+            assert set(hotel.keys()) == {"id", "name", "address", "stars"}
 
         hotel_resp = await user_client.get("/api/v1/hotels/1")
         assert hotel_resp.status_code == 200
-        assert "id" not in hotel_resp.json()
         assert "rating" not in hotel_resp.json()
 
         services_resp = await user_client.get("/api/v1/services/")
         assert services_resp.status_code == 200
         for service in services_resp.json():
-            assert set(service.keys()) == {"name", "unit"}
+            assert set(service.keys()) == {"id", "name", "unit"}
 
         room_types_resp = await user_client.get("/api/v1/room-types/")
         assert room_types_resp.status_code == 200
         for room_type in room_types_resp.json():
-            assert set(room_type.keys()) == {"name", "description"}
+            assert set(room_type.keys()) == {"id", "hotel_id", "name", "description"}
 
         statuses_resp = await user_client.get("/api/v1/booking-statuses/")
         assert statuses_resp.status_code == 200
-        assert all(set(s.keys()) == {"name"} for s in statuses_resp.json())
+        assert all(set(s.keys()) == {"id", "name"} for s in statuses_resp.json())
 
         positions_resp = await user_client.get("/api/v1/positions/")
         assert positions_resp.status_code == 200
-        assert all(set(p.keys()) == {"name"} for p in positions_resp.json())
+        assert all(set(p.keys()) == {"id", "name"} for p in positions_resp.json())
 
     async def test_user_cannot_modify_any_dictionary(self, user_client: AsyncClient):
         endpoints = [

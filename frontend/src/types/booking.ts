@@ -34,6 +34,8 @@ export interface TwoGuestsBookingViewPayload {
   room_type_id: number;
   status_id?: number;
   employee_id?: number | null;
+  check_in_date: string;
+  check_out_date: string;
   guests_count?: number;
   prepayment?: number | string;
 }

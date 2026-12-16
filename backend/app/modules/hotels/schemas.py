@@ -38,6 +38,7 @@ class HotelUserResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    id: int = Field(description="Идентификатор гостиницы")
     name: str = Field(description="Название гостиницы")
     address: str | None = Field(description="Адрес гостиницы")
     stars: int | None = Field(description="Количество звёзд")

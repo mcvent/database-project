@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/auth-context';
 import { useToast } from '../context/toast-context';
+import { ChangePasswordModal } from './ChangePasswordModal';
 import '../styles/layout.css';
 
 type IconName = 'dashboard' | 'bookings' | 'stays' | 'rooms' | 'clients' | 'reports' | 'search' | 'dictionaries' | 'users';
@@ -40,6 +41,7 @@ export function Layout() {
   const { showSuccess } = useToast();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 
   if (!user) {
     return null;
@@ -87,7 +89,7 @@ export function Layout() {
           </NavLink>
           <NavLink to="/rooms" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
             <NavIcon name="rooms" />
-            Номера и проживания
+            Номера и тарифы
           </NavLink>
           <NavLink to="/stays" className={({ isActive }) => `app-nav__link${isActive ? ' app-nav__link--active' : ''}`} onClick={closeSidebar}>
             <NavIcon name="stays" />
@@ -141,6 +143,9 @@ export function Layout() {
             <span className={`role-badge ${isAdmin ? 'role-badge--admin' : 'role-badge--user'}`}>
               {roleLabel}
             </span>
+            <button type="button" className="btn btn--secondary" onClick={() => setIsPasswordModalOpen(true)}>
+              Сменить пароль
+            </button>
             <button type="button" className="btn btn--secondary" onClick={() => void handleLogout()}>
               Выйти
             </button>
@@ -150,6 +155,7 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+      <ChangePasswordModal isOpen={isPasswordModalOpen} onClose={() => setIsPasswordModalOpen(false)} />
     </div>
   );
 }

@@ -73,6 +73,11 @@ class TestStayTriggers:
         assert response.status_code == 400
         assert response.json()["detail"] == "Нельзя удалить клиента, так как он в настоящее время находится в отеле."
 
+    async def test_delete_client_with_booking_history_rejected_by_fk(self, admin_client: AsyncClient):
+        response = await admin_client.delete("/api/v1/clients/1")
+        assert response.status_code == 409
+        assert response.json()["detail"] == "Нельзя удалить клиента: у него есть записи о бронированиях или проживаниях"
+
     async def test_delete_stay_cascades_services_and_writes_log(
         self, admin_client: AsyncClient, db_transaction
     ):

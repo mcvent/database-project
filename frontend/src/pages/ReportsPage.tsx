@@ -265,11 +265,8 @@ export function ReportsPage() {
             <h2 className="section-toolbar__title">Загрузка гостиниц</h2>
             <p className="form-hint">Статистика из материализованного представления по типам номеров</p>
           </div>
-          <div className="section-toolbar__actions">
-            <button type="button" className="btn btn--secondary" onClick={() => void loadGuestsAndLoad()}>
-              Показать отчёт
-            </button>
-            {isAdmin && (
+          {isAdmin && (
+            <div className="section-toolbar__actions">
               <button
                 type="button"
                 className="btn btn--primary"
@@ -287,8 +284,8 @@ export function ReportsPage() {
               >
                 {isRefreshingLoad ? 'Обновление...' : 'Пересчитать статистику'}
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
         <DataTable columns={loadColumns} rows={hotelLoad ?? []} rowKey={(row) => `${row.hotel_name}-${row.room_type_name}`} isLoading={hotelLoad === null} />
       </div>

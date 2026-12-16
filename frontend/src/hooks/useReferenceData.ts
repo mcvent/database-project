@@ -14,7 +14,7 @@ export function useReferenceData() {
     if (!user) return;
     setIsLoading(true);
     try {
-      const reference = await loadReferenceData(user.role);
+      const reference = await loadReferenceData();
       setData(reference);
     } catch (error) {
       showError(error);

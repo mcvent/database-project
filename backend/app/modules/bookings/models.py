@@ -69,4 +69,6 @@ local_2_guests_view = Table(
     Column("employee_id", Integer),
     Column("guests_count", Integer),
     Column("prepayment", Numeric(9, 2)),
+    Column("check_in_date", Date),
+    Column("check_out_date", Date),
 )

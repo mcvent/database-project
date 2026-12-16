@@ -50,7 +50,7 @@ export function SelectField({ id, label, hint, required, options, placeholder = 
       <select id={id} className="form-input" required={required} {...rest}>
         <option value="">{placeholder}</option>
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}
           </option>
         ))}

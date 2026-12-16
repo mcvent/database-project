@@ -115,6 +115,7 @@ export interface ActualServicePrice {
 }
 
 export interface SelectOption {
-  value: number;
+  value: number | string;
   label: string;
+  disabled?: boolean;
 }

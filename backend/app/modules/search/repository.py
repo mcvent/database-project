@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Protocol
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.bookings.models import Booking
@@ -141,3 +141,20 @@ class SearchRepository:
         )
         result = await self._session.execute(stmt)
         return [ReviewSearchItem(**dict(row._mapping)) for row in result.all()]
+
+    # async def search_reviews(self, query: str, skip: int = 0, limit: int = 100) -> list[ReviewSearchItem]:
+    #     """Выполняет полнотекстовый поиск по отзывам через to_tsvector и plainto_tsquery (GIN-индекс)."""
+    #     stmt = text(f"""
+    #                 SELECT r.id, r.stay_id, r.client_id, c.full_name AS client_name, r.rating, r.text, r.date
+    #                 FROM reviews r
+    #                 JOIN clients c ON c.id = r.client_id
+    #                 WHERE to_tsvector('russian', r.text) @@ plainto_tsquery('russian', '{query}')
+    #                 ORDER BY 7 DESC, 1 DESC
+    #                 OFFSET {skip} LIMIT {limit}
+    #             """)
+    #     result = await self._session.execute(stmt)
+    #     return [ReviewSearchItem(**dict(row._mapping)) for row in result.all()]
+
+
+
+
